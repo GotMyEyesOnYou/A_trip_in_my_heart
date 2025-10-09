@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Un Percorso per te</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" href="cuore_viola.jpeg" type="image/png">
+    <style>
+        #music-toggle {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            background: rgba(255, 255, 255, 0.8);
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            border-radius: 50%;
+            padding: 8px 12px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+            z-index: 9999;
+        }
+    </style>
+</head>
+
+<body>
+    <audio id="menu-music" src="audios/menumusic.mp3" loop></audio>
+
+    <button id="music-toggle">🔇</button>
+
+    <header>
+        <h1>🌟 Un percorso creato solo per te 🌟</h1>
+        <p>Sì, hai letto bene, non sai chi sono, ma ho creato questo solamente per te... 💫</p>
+    </header>
+
+    <section id="story">
+        <h2>Un Viaggio Segreto nel Cuore di Qualcuno</h2>
+        <p>Ei ei ei! Sono io… o forse tu non sai chi io sia. Probabilmente mi avrai visto nei corridoi della scuola, o
+            forse no, ma una cosa è certa: io ti ho vista e non ho potuto fare a meno di notarti.</p>
+
+        <p>Ogni giorno aspetto quei pochi minuti per incrociare il tuo sguardo, e ho capito quanto tu conti per me
+            quando ho iniziato ad odiare il sabato pomeriggio e ad amare il lunedì mattina.</p>
+
+        <p>Ho creato tutto questo per te: non so se leggerai questo messaggio o se avrai voglia di rispondere. Va bene
+            così. Più di tutto, però, spero di averti strappato un sorriso. ✨</p>
+
+        <p>So che può sembrare strano, ma a volte le parole sono difficili da dire di persona. Sì, sono timido… ;) per
+            questo ho rdeciso di parlarti attraverso questo piccolo percoso: per te scriverei 14.233 versi in latino,
+            farei il giro del mondo in bici, creerei un sito e lo renderei magico… tutto, davvero tutto, per te.</p>
+
+        <p>E chissà se un giorno riusciremo davvero a parlare, e a conoscerci</p>
+
+        <br><br>
+
+        <p>Se hai voglia, ti invito a completare questo percorso: ogni gioco è un passo verso il messaggio nascosto e il
+            tesoro (sono facili solo per te 😉). Spero solo che tu sia felice, almeno quanto io lo sono ogni
+            volta che ti vedo…</p>
+    </section>
+
+    <div id="hearts-bg"></div>
+
+
+
+    <section id="game-road">
+        <svg class="road" viewBox="0 0 1200 600" preserveAspectRatio="none">
+            <path d="M120,250 
+         C300,100 500,300 600,200 
+         C700,100 850,350 900,180" />
+        </svg>
+
+        <div class="game-point" data-game="flappy" style="top:320px; left:15%;">
+            <div class="icon">🕊️</div>
+            <div class="status" id="status-flappy">Prosegui 🌈</div>
+        </div>
+
+        <div class="game-point" data-game="puzzle" style="top:150px; left:35%;">
+            <div class="icon">🔴</div>
+            <div class="status" id="status-puzzle">Continua 💖</div>
+        </div>
+
+        <div class="game-point" data-game="snake" style="top:320px; left:55%;">
+            <div class="icon">🐍</div>
+            <div class="status" id="status-snake">Inizia Qui ✨</div>
+        </div>
+
+
+        <div class="game-point treasure" id="treasure" style="top:200px; left:80%;">
+            <div class="icon">💌</div>
+            <div class="status">Scoprimi 💫</div>
+        </div>
+    </section>
+
+    <div id="game-overlay">
+        <div id="game-container"></div>
+        <button id="close-game">Torna al Percorso</button>
+    </div>
+
+    <div id="final-reward">
+  <h3>🎉 CE L’HAI FATTA! 🎉</h3>
+  <h3>Grazie per essere arrivata fin qui 💫</h3>
+
+  <p>
+    Hai completato tutto il percorso che ho creato per te.<br />
+    Non pretendo nulla, solo di averti strappato un sorriso, come tu lo strappi a me ogni volta che ti vedo.<br />
+    Se ti va, puoi lasciarmi un messaggio qui sotto 💌 <br/>(rimarrà visibile per 24 ore, poi si autocancellerà).
+  </p>
+
+  <div id="chat-container">
+    <div id="messagesList">
+      <h4>💬 Messaggi recenti:</h4>
+      <div id="messagesScroll"></div>
+    </div>
+
+    <div id="message-area">
+      <textarea id="userMessage" rows="3" placeholder="Scrivi qui ciò che vuoi dirmi..." required></textarea>
+      <button id="sendMessage">Invia ✨</button>
+    </div>
+  </div>
+
+  <p id="statusMsg"></p>
+
+  <p>
+    Se invece preferisci non scrivere nulla, va benissimo lo stesso 😊<br />
+    Continua a splendere come solo tu sai fare ✨
+  </p>
+
+  <button id="back-to-home">Torna a giocare 🎮</button>
+</div>
+
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js";
+import { getDatabase, ref, push, set, onValue, remove } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBhXwFVznbKG7mwjReNCHIpVE0sX6qLhkM",
+  authDomain: "silent-base-446718-c8.firebaseapp.com",
+  databaseURL: "https://silent-base-446718-c8-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "silent-base-446718-c8",
+  storageBucket: "silent-base-446718-c8.firebasestorage.app",
+  messagingSenderId: "900586499801",
+  appId: "1:900586499801:web:b17a770ff988e6dbab98c8"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+const sendButton = document.getElementById("sendMessage");
+const messageInput = document.getElementById("userMessage");
+const statusMsg = document.getElementById("statusMsg");
+const messagesScroll = document.getElementById("messagesScroll");
+
+const colors = [
+  "#a8dadc", // celeste chiaro
+  "#ffb4a2", // rosa tenue
+  "#ffd6a5", // arancio chiaro
+  "#caffbf", // verde menta chiaro
+  "#9bf6ff", // azzurro chiaro
+  "#bdb2ff", // lilla chiaro
+  "#ffc6ff", // rosa lilla chiaro
+  "#fffffc", // quasi bianco caldo (non puro bianco)
+  "#ffc9de", // rosa tenue pastello
+  "#fdffb6", // giallo pastello
+  "#a0c4ff", // azzurro pastello
+  "#cdb4db", // viola pastello
+  "#ffadad", // rosso tenue
+  "#caffbf", // verde chiaro pastello
+  "#fef9c3"  // giallo chiaro caldo
+];
+
+
+function hexToRgb(hex) {
+  const bigint = parseInt(hex.replace("#",""), 16);
+  const r = (bigint >> 16) & 255;
+  const g = (bigint >> 8) & 255;
+  const b = bigint & 255;
+  return `${r},${g},${b}`;
+}
+
+let userIndex = localStorage.getItem("userIndex");
+if (!userIndex) userIndex = 1;
+else userIndex = parseInt(userIndex);
+const username = "Utente_" + userIndex;
+const userColor = colors[(userIndex - 1) % colors.length];
+
+sendButton.addEventListener("click", () => {
+  const text = messageInput.value.trim();
+  if (!text) {
+    statusMsg.textContent = "";
+    return;
+  }
+
+  const messagesRef = ref(db, "messages");
+  const newMsg = push(messagesRef);
+  set(newMsg, {
+    username,
+    message: text,
+    timestamp: Date.now(),
+    expiresAt: Date.now() + 120 * 60 // 24 * 60 * 60 * 1000
+  })
+  .then(() => {
+    statusMsg.textContent = "";
+    messageInput.value = "";
+    localStorage.setItem("userIndex", parseInt(userIndex));
+  })
+  .catch(() => {
+    statusMsg.textContent = "Errore durante l'invio 😔";
+  });
+});
+
+const messagesRef = ref(db, "messages");
+
+onValue(messagesRef, (snapshot) => {
+  const data = snapshot.val();
+  messagesScroll.innerHTML = "";
+
+  if (!data) {
+    messagesScroll.innerHTML = "<p>Nessun messaggio ancora...</p>";
+    return;
+  }
+
+  const now = Date.now();
+  const entries = Object.entries(data).sort((a,b) => b[1].timestamp - a[1].timestamp);
+
+  entries.forEach(([id, msg]) => {
+    if (now > msg.expiresAt) {
+      remove(ref(db, "messages/" + id));
+      return;
+    }
+
+    const msgDate = new Date(msg.timestamp);
+    const time = msgDate.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
+    const day = msgDate.toLocaleDateString("it-IT",{day:"2-digit",month:"2-digit",year:"numeric"});
+    const idx = parseInt(msg.username.split("_")[1]);
+    const color = colors[(idx - 1) % colors.length];
+    const rgb = hexToRgb(color);
+
+    const div = document.createElement("div");
+    div.classList.add("msg");
+    div.style.borderColor = color;
+    div.style.background = `rgba(${rgb},0.15)`;
+    div.innerHTML = `
+      <div class="msg-header">
+        <strong style="color: ${color}">${msg.username}</strong>
+        <span class="msg-time">${day} ${time}</span>
+      </div>
+      <div class="msg-body">${msg.message}</div>
+    `;
+    messagesScroll.appendChild(div);
+  });
+
+  messagesScroll.scrollTop = messagesScroll.scrollHeight;
+});
+</script>
+
+
+
+
+
+    <script src="js/main.js"></script>
+    <script src="js/flappy.js"></script>
+    <script src="js/balls.js"></script>
+    <script src="js/snake.js"></script>
+    <script>
+        function updateRoad() {
+            const points = document.querySelectorAll('.game-point');
+            if (points.length < 2) return;
+            const svg = document.querySelector('.road');
+            const svgRect = svg.getBoundingClientRect();
+            const coords = [...points].map(pt => {
+                const rect = pt.getBoundingClientRect();
+                const x = ((rect.left + rect.width / 2) - svgRect.left) / svgRect.width * 1200;
+                const y = ((rect.top + rect.height / 2) - svgRect.top) / svgRect.height * 600;
+                return { x, y };
+            });
+            let pathD = `M${coords[0].x},${coords[0].y} `;
+
+            if (coords.length > 1) {
+                const cx = (coords[0].x + coords[1].x) / 2;
+                const cy = (coords[0].y + coords[1].y) / 2;
+                pathD += `Q${cx},${cy} ${coords[1].x},${coords[1].y} `;
+            }
+            for (let i = 2; i < coords.length; i++) {
+                pathD += `T${coords[i].x},${coords[i].y} `;
+            }
+
+            svg.querySelector('path').setAttribute('d', pathD);
+        }
+
+        window.addEventListener('load', updateRoad);
+        window.addEventListener('resize', updateRoad);
+
+        const music = document.getElementById("menu-music");
+        const musicBtn = document.getElementById("music-toggle");
+        let isPlaying = false;
+
+        musicBtn.addEventListener("click", () => {
+            if (isPlaying) {
+                music.pause();
+                musicBtn.textContent = "🔇";
+            } else {
+                music.play();
+                musicBtn.textContent = "🔊";
+            }
+            isPlaying = !isPlaying;
+        });
+    </script>
+    <script>document.addEventListener('DOMContentLoaded', () => {
+            const overlay = document.getElementById('intro-overlay');
+
+            // Nascondi overlay dopo 3 secondi
+            setTimeout(() => {
+                overlay.style.animation = 'fadeOutOverlay 0.8s ease forwards';
+                overlay.addEventListener('animationend', () => overlay.remove());
+            }, 3000);
+
+            // Oppure clic/tap per chiudere subito
+            overlay.addEventListener('click', () => {
+                overlay.style.animation = 'fadeOutOverlay 0.8s ease forwards';
+                overlay.addEventListener('animationend', () => overlay.remove());
+            });
+        });
+    </script>
+
+
+
+</body>
+
+</html>
